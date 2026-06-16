@@ -36,14 +36,15 @@ predictor:
   emb_dropout: 0.0
 
 # DiscreteActionEncoder for integer token action sequences.
-# vocab_size: set to 512 as a safe default; override at launch with the real
-#   value from action_vocab.json to save memory.
+# vocab_size: 120 — exact count from the V-JEPA2 action_vocab.json
+#   (5 special + 6 group markers + 63 motion bins + 46 key tokens)
+#   No override needed at launch.
 # embed_dim: matches the global embed_dim (192 by default in lewm.yaml).
 # max_seq_len: must match --max-action-tokens used during HDF5 conversion (128).
 # pad_id: 0 (PAD token is always assigned id=0 by ActionTokenizer).
 action_encoder:
   _target_: discrete_action_encoder.DiscreteActionEncoder
-  vocab_size: 512
+  vocab_size: 120
   embed_dim: ${embed_dim}
   max_seq_len: 128
   num_layers: 2
