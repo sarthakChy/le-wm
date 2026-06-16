@@ -8,7 +8,7 @@ import stable_pretraining as spt
 import stable_worldmodel as swm
 import torch
 from lightning.pytorch.loggers import WandbLogger
-from omegaconf import OmegaConf, open_dict
+from omegaconf import OmegaConf, open_dict, errors as oc_errors
 
 from module import SIGReg
 from utils import get_column_normalizer, get_img_preprocessor, SaveCkptCallback
@@ -21,8 +21,11 @@ def lejepa_forward(self, batch, stage, cfg):
     n_preds = cfg.num_preds
     lambd = cfg.loss.sigreg.weight
 
-    # Replace NaN values with 0 (occurs at sequence boundaries)
-    batch["action"] = torch.nan_to_num(batch["action"], 0.0)
+    # Replace NaN values with 0 (occurs at sequence boundaries).
+    # Guard: discrete (integer) action tensors must pass through unchanged;
+    # nan_to_num is only meaningful for floating-point tensors.
+    if batch["action"].is_floating_point():
+        batch["action"] = torch.nan_to_num(batch["action"], 0.0)
 
     output = self.model.encode(batch)
 
@@ -60,12 +63,23 @@ def run(cfg):
     
     with open_dict(cfg):
         for col in cfg.data.dataset.keys_to_load:
-            if col.startswith("pixels"):
+            # Skip pixel columns (handled by img preprocessor) and the action
+            # column — discrete token IDs must not be normalized, and continuous
+            # action encoders (module.Embedder) get their own normalization path.
+            if col.startswith("pixels") or col == "action":
                 continue
             normalizer = get_column_normalizer(dataset, col, col)
             transforms.append(normalizer)
 
-        cfg.model.action_encoder.input_dim = cfg.data.dataset.frameskip * dataset.get_dim("action")
+        # Only set input_dim for the continuous module.Embedder.
+        # DiscreteActionEncoder does not have an input_dim parameter.
+        _action_target = OmegaConf.select(
+            cfg.model.action_encoder, "_target_", default=None
+        )
+        if _action_target == "module.Embedder":
+            cfg.model.action_encoder.input_dim = (
+                cfg.data.dataset.frameskip * dataset.get_dim("action")
+            )
 
     transform = spt.data.transforms.Compose(*transforms)
     dataset.transform = transform

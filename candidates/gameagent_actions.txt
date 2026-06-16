@@ -1,0 +1,36 @@
+# GameAgent candidate action strings for offline planning evaluation.
+# Format: DX DY DZ ; group1 ; group2 ; group3 ; group4 ; group5 ; group6
+# Each group is a comma-separated list of held keys/buttons for a ~33ms sub-window.
+# Empty group = no keys held.
+#
+# No-op must stay on the first line (index 0) — the evaluator uses it as the
+# no-op baseline. Add more domain-specific actions below.
+
+0 0 0 ;  ;  ;  ;  ;  ;
+5 0 0 ;  ;  ;  ;  ;  ;
+-5 0 0 ;  ;  ;  ;  ;  ;
+0 5 0 ;  ;  ;  ;  ;  ;
+0 -5 0 ;  ;  ;  ;  ;  ;
+0 0 0 ; w ;  ;  ;  ;  ;
+0 0 0 ; s ;  ;  ;  ;  ;
+0 0 0 ; a ;  ;  ;  ;  ;
+0 0 0 ; d ;  ;  ;  ;  ;
+0 0 0 ; w, a ;  ;  ;  ;  ;
+0 0 0 ; w, d ;  ;  ;  ;  ;
+0 0 0 ; s, a ;  ;  ;  ;  ;
+0 0 0 ; s, d ;  ;  ;  ;  ;
+0 0 0 ; space ;  ;  ;  ;  ;
+5 5 0 ; w ;  ;  ;  ;  ;
+-5 5 0 ; w ;  ;  ;  ;  ;
+5 -5 0 ; w ;  ;  ;  ;  ;
+-5 -5 0 ; w ;  ;  ;  ;  ;
+0 0 0 ; left ;  ;  ;  ;  ;
+0 0 0 ; right ;  ;  ;  ;  ;
+0 0 0 ; up ;  ;  ;  ;  ;
+0 0 0 ; down ;  ;  ;  ;  ;
+0 0 0 ; e ;  ;  ;  ;  ;
+0 0 0 ; r ;  ;  ;  ;  ;
+0 0 0 ; f ;  ;  ;  ;  ;
+0 0 0 ; shift ;  ;  ;  ;  ;
+0 0 0 ; ctrl ;  ;  ;  ;  ;
+0 0 0 ; w, shift ;  ;  ;  ;  ;

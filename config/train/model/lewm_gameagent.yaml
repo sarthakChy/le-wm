@@ -1,0 +1,71 @@
+# GameAgent model config for LeWM.
+#
+# Inherits everything from lewm.yaml and overrides only the action_encoder
+# to use DiscreteActionEncoder instead of module.Embedder.
+#
+# vocab_size default is 512 (a safe upper-bound).
+# Override at launch with the real count from action_vocab.json:
+#
+#   python train.py data=gameagent model=lewm_gameagent \
+#     model.action_encoder.vocab_size=<ACTUAL_VOCAB_SIZE>
+#
+# To get the actual vocab size:
+#   python -c "import json; d=json.load(open('data_processing/outputs/action_vocab.json')); print(len(d['token_to_id']))"
+
+_target_: jepa.JEPA
+
+encoder:
+  _target_: stable_pretraining.backbone.utils.vit_hf
+  size: tiny
+  patch_size: 14
+  image_size: ${img_size}
+  pretrained: false
+  use_mask_token: false
+
+predictor:
+  _target_: module.ARPredictor
+  num_frames: ${history_size}
+  input_dim: ${embed_dim}
+  hidden_dim: ${embed_dim}
+  output_dim: ${embed_dim}
+  depth: 6
+  heads: 16
+  mlp_dim: 2048
+  dim_head: 64
+  dropout: 0.1
+  emb_dropout: 0.0
+
+# DiscreteActionEncoder for integer token action sequences.
+# vocab_size: set to 512 as a safe default; override at launch with the real
+#   value from action_vocab.json to save memory.
+# embed_dim: matches the global embed_dim (192 by default in lewm.yaml).
+# max_seq_len: must match --max-action-tokens used during HDF5 conversion (128).
+# pad_id: 0 (PAD token is always assigned id=0 by ActionTokenizer).
+action_encoder:
+  _target_: discrete_action_encoder.DiscreteActionEncoder
+  vocab_size: 512
+  embed_dim: ${embed_dim}
+  max_seq_len: 128
+  num_layers: 2
+  nhead: 4
+  mlp_dim: 512
+  pad_id: 0
+  dropout: 0.1
+
+projector:
+  _target_: module.MLP
+  input_dim: ${embed_dim}
+  output_dim: ${embed_dim}
+  hidden_dim: 2048
+  norm_fn:
+    _target_: torch.nn.BatchNorm1d
+    _partial_: true
+
+pred_proj:
+  _target_: module.MLP
+  input_dim: ${embed_dim}
+  output_dim: ${embed_dim}
+  hidden_dim: 2048
+  norm_fn:
+    _target_: torch.nn.BatchNorm1d
+    _partial_: true

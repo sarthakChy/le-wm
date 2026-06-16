@@ -1,0 +1,19 @@
+# GameAgent data config for LeWM training.
+#
+# Notes:
+#   - `name: gameagent` (NO .h5 extension).
+#     stable_worldmodel HDF5Dataset appends '.h5' automatically:
+#       path = <STABLEWM_HOME>/datasets/gameagent.h5
+#   - frameskip: 1  — actions are discrete tokens; no frameskip needed.
+#   - keys_to_cache: [action] — cache action tokens in RAM (small column).
+#   - num_steps is computed at instantiation from num_preds + history_size.
+
+dataset:
+  num_steps: ${eval:'${num_preds} + ${history_size}'}
+  frameskip: 1
+  name: gameagent
+  keys_to_load:
+    - pixels
+    - action
+  keys_to_cache:
+    - action
